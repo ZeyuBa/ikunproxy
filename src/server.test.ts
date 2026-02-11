@@ -14,6 +14,7 @@ describe("server", () => {
         port: 0,
         targetUrl: "http://localhost:9999",
         userAgent: "test-agent/1.0",
+        modelRefreshInterval: 0,
       });
 
       expect(server).toBeDefined();
@@ -79,9 +80,10 @@ describe("server", () => {
         port: 0,
         targetUrl: `http://127.0.0.1:${mockUpstreamPort}`,
         userAgent: "test-agent/1.0",
+        modelRefreshInterval: 0,
       });
 
-      const address = await server.listen({ port: 0 });
+      await server.listen({ port: 0 });
       const port = (server.server.address() as AddressInfo).port;
 
       const response = await fetch(`http://127.0.0.1:${port}/v1/models`);
@@ -101,6 +103,7 @@ describe("server", () => {
         port: 0,
         targetUrl: `http://127.0.0.1:${mockUpstreamPort}`,
         userAgent: "test-agent/1.0",
+        modelRefreshInterval: 0,
       });
 
       await server.listen({ port: 0 });
@@ -129,6 +132,7 @@ describe("server", () => {
         port: 0,
         targetUrl: `http://127.0.0.1:${mockUpstreamPort}`,
         userAgent: "test-agent/1.0",
+        modelRefreshInterval: 0,
       });
 
       await server.listen({ port: 0 });
@@ -146,6 +150,7 @@ describe("server", () => {
         port: 0,
         targetUrl: `http://127.0.0.1:${mockUpstreamPort}`,
         userAgent: "test-agent/1.0",
+        modelRefreshInterval: 0,
       });
 
       await server.listen({ port: 0 });
@@ -165,6 +170,7 @@ describe("server", () => {
         port: 0,
         targetUrl: `http://127.0.0.1:${mockUpstreamPort}`,
         userAgent: "test-agent/1.0",
+        modelRefreshInterval: 0,
       });
 
       await server.listen({ port: 0 });
@@ -184,6 +190,7 @@ describe("server", () => {
         port: 0,
         targetUrl: `http://127.0.0.1:${mockUpstreamPort}`,
         userAgent: "custom-agent/2.0",
+        modelRefreshInterval: 0,
       });
 
       await server.listen({ port: 0 });

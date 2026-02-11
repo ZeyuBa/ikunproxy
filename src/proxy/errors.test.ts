@@ -65,13 +65,14 @@ describe("error handling", () => {
         port: 0,
         targetUrl: `http://127.0.0.1:${mockUpstreamPort}`,
         userAgent: "test-agent/1.0",
+        modelRefreshInterval: 0,
       });
 
       await server.listen({ port: 0 });
       const port = (server.server.address() as AddressInfo).port;
 
       const response = await fetch(`http://127.0.0.1:${port}/v1/401`);
-      const data = await response.json();
+      const data = await response.json() as { error: { message: string } };
 
       expect(response.status).toBe(401);
       expect(data.error.message).toBe("Invalid API key");
@@ -84,13 +85,14 @@ describe("error handling", () => {
         port: 0,
         targetUrl: `http://127.0.0.1:${mockUpstreamPort}`,
         userAgent: "test-agent/1.0",
+        modelRefreshInterval: 0,
       });
 
       await server.listen({ port: 0 });
       const port = (server.server.address() as AddressInfo).port;
 
       const response = await fetch(`http://127.0.0.1:${port}/v1/403`);
-      const data = await response.json();
+      const data = await response.json() as { error: { message: string } };
 
       expect(response.status).toBe(403);
       expect(data.error.message).toBe("Permission denied");
@@ -103,13 +105,14 @@ describe("error handling", () => {
         port: 0,
         targetUrl: `http://127.0.0.1:${mockUpstreamPort}`,
         userAgent: "test-agent/1.0",
+        modelRefreshInterval: 0,
       });
 
       await server.listen({ port: 0 });
       const port = (server.server.address() as AddressInfo).port;
 
       const response = await fetch(`http://127.0.0.1:${port}/v1/404`);
-      const data = await response.json();
+      const data = await response.json() as { error: { message: string } };
 
       expect(response.status).toBe(404);
       expect(data.error.message).toBe("Not found");
@@ -122,13 +125,14 @@ describe("error handling", () => {
         port: 0,
         targetUrl: `http://127.0.0.1:${mockUpstreamPort}`,
         userAgent: "test-agent/1.0",
+        modelRefreshInterval: 0,
       });
 
       await server.listen({ port: 0 });
       const port = (server.server.address() as AddressInfo).port;
 
       const response = await fetch(`http://127.0.0.1:${port}/v1/429`);
-      const data = await response.json();
+      const data = await response.json() as { error: { message: string } };
 
       expect(response.status).toBe(429);
       expect(data.error.message).toBe("Rate limited");
@@ -142,13 +146,14 @@ describe("error handling", () => {
         port: 0,
         targetUrl: `http://127.0.0.1:${mockUpstreamPort}`,
         userAgent: "test-agent/1.0",
+        modelRefreshInterval: 0,
       });
 
       await server.listen({ port: 0 });
       const port = (server.server.address() as AddressInfo).port;
 
       const response = await fetch(`http://127.0.0.1:${port}/v1/500`);
-      const data = await response.json();
+      const data = await response.json() as { error: { message: string } };
 
       expect(response.status).toBe(500);
       expect(data.error.message).toBe("Internal server error");
@@ -161,13 +166,14 @@ describe("error handling", () => {
         port: 0,
         targetUrl: `http://127.0.0.1:${mockUpstreamPort}`,
         userAgent: "test-agent/1.0",
+        modelRefreshInterval: 0,
       });
 
       await server.listen({ port: 0 });
       const port = (server.server.address() as AddressInfo).port;
 
       const response = await fetch(`http://127.0.0.1:${port}/v1/503`);
-      const data = await response.json();
+      const data = await response.json() as { error: { message: string } };
 
       expect(response.status).toBe(503);
       expect(data.error.message).toBe("Service unavailable");
@@ -183,13 +189,14 @@ describe("error handling", () => {
         // Non-existent upstream
         targetUrl: "http://127.0.0.1:59999",
         userAgent: "test-agent/1.0",
+        modelRefreshInterval: 0,
       });
 
       await server.listen({ port: 0 });
       const port = (server.server.address() as AddressInfo).port;
 
       const response = await fetch(`http://127.0.0.1:${port}/v1/models`);
-      const data = await response.json();
+      const data = await response.json() as { error: { type: string; message: string } };
 
       expect(response.status).toBe(502);
       expect(data.error).toBeDefined();

@@ -91,6 +91,7 @@ describe("streaming", () => {
         port: 0,
         targetUrl: `http://127.0.0.1:${mockUpstreamPort}`,
         userAgent: "test-agent/1.0",
+        modelRefreshInterval: 0,
       });
 
       await server.listen({ port: 0 });
@@ -118,6 +119,7 @@ describe("streaming", () => {
         port: 0,
         targetUrl: `http://127.0.0.1:${mockUpstreamPort}`,
         userAgent: "test-agent/1.0",
+        modelRefreshInterval: 0,
       });
 
       await server.listen({ port: 0 });
@@ -146,6 +148,7 @@ describe("streaming", () => {
         port: 0,
         targetUrl: `http://127.0.0.1:${mockUpstreamPort}`,
         userAgent: "test-agent/1.0",
+        modelRefreshInterval: 0,
       });
 
       await server.listen({ port: 0 });
@@ -179,6 +182,7 @@ describe("streaming", () => {
         port: 0,
         targetUrl: `http://127.0.0.1:${mockUpstreamPort}`,
         userAgent: "test-agent/1.0",
+        modelRefreshInterval: 0,
       });
 
       await server.listen({ port: 0 });
@@ -193,7 +197,7 @@ describe("streaming", () => {
       expect(response.status).toBe(200);
       expect(response.headers.get("content-type")).toContain("application/json");
 
-      const data = await response.json();
+      const data = await response.json() as { choices: Array<{ message: { content: string } }> };
       expect(data.choices[0].message.content).toBe("Hello World");
 
       await server.close();

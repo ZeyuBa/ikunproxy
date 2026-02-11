@@ -111,6 +111,27 @@ describe("CLI", () => {
       expect(uaOption!.short).toBe("-u");
     });
 
+    it("should accept --api-key option", () => {
+      const startCmd = program.commands.find((cmd) => cmd.name() === "start");
+      expect(startCmd).toBeDefined();
+
+      const apiKeyOption = startCmd!.options.find(
+        (opt) => opt.long === "--api-key"
+      );
+      expect(apiKeyOption).toBeDefined();
+      expect(apiKeyOption!.short).toBe("-k");
+    });
+
+    it("should accept --model-refresh-interval option", () => {
+      const startCmd = program.commands.find((cmd) => cmd.name() === "start");
+      expect(startCmd).toBeDefined();
+
+      const refreshOption = startCmd!.options.find(
+        (opt) => opt.long === "--model-refresh-interval"
+      );
+      expect(refreshOption).toBeDefined();
+    });
+
     it("should parse --port option correctly", async () => {
       let capturedOptions: Record<string, unknown> | null = null;
 
@@ -159,6 +180,46 @@ describe("CLI", () => {
       expect(capturedOptions!["target"]).toBe("https://api.example.com");
     });
 
+    it("should parse --api-key option correctly", async () => {
+      let capturedOptions: Record<string, unknown> | null = null;
+
+      const startCmd = program.commands.find((cmd) => cmd.name() === "start");
+      startCmd!.action((options) => {
+        capturedOptions = options;
+      });
+
+      await program.parseAsync([
+        "node",
+        "ikunproxy",
+        "start",
+        "--api-key",
+        "sk-test-key",
+      ]);
+
+      expect(capturedOptions).toBeDefined();
+      expect(capturedOptions!["apiKey"]).toBe("sk-test-key");
+    });
+
+    it("should parse -k shorthand for api-key", async () => {
+      let capturedOptions: Record<string, unknown> | null = null;
+
+      const startCmd = program.commands.find((cmd) => cmd.name() === "start");
+      startCmd!.action((options) => {
+        capturedOptions = options;
+      });
+
+      await program.parseAsync([
+        "node",
+        "ikunproxy",
+        "start",
+        "-k",
+        "sk-test-key",
+      ]);
+
+      expect(capturedOptions).toBeDefined();
+      expect(capturedOptions!["apiKey"]).toBe("sk-test-key");
+    });
+
     it("should parse multiple options together", async () => {
       let capturedOptions: Record<string, unknown> | null = null;
 
@@ -177,12 +238,15 @@ describe("CLI", () => {
         "https://api.openai.com",
         "-u",
         "custom-agent/1.0",
+        "-k",
+        "sk-my-key",
       ]);
 
       expect(capturedOptions).toBeDefined();
       expect(capturedOptions!["port"]).toBe("8080");
       expect(capturedOptions!["target"]).toBe("https://api.openai.com");
       expect(capturedOptions!["userAgent"]).toBe("custom-agent/1.0");
+      expect(capturedOptions!["apiKey"]).toBe("sk-my-key");
     });
   });
 
@@ -201,6 +265,7 @@ describe("formatBanner", () => {
       port: 9981,
       targetUrl: "https://api.example.com",
       userAgent: "test-agent/1.0",
+      modelRefreshInterval: 3600,
     };
 
     const banner = formatBanner(config);
@@ -212,6 +277,7 @@ describe("formatBanner", () => {
       port: 9981,
       targetUrl: "https://api.example.com",
       userAgent: "test-agent/1.0",
+      modelRefreshInterval: 3600,
     };
 
     const banner = formatBanner(config);
@@ -223,6 +289,7 @@ describe("formatBanner", () => {
       port: 9981,
       targetUrl: "https://api.example.com",
       userAgent: "test-agent/1.0",
+      modelRefreshInterval: 3600,
     };
 
     const banner = formatBanner(config);
@@ -234,9 +301,35 @@ describe("formatBanner", () => {
       port: 9981,
       targetUrl: "https://api.example.com",
       userAgent: "test-agent/1.0",
+      modelRefreshInterval: 3600,
     };
 
     const banner = formatBanner(config);
     expect(banner.toLowerCase()).toContain("ikunproxy");
+  });
+
+  it("should show pass-through mode when no API key", () => {
+    const config: Config = {
+      port: 9981,
+      targetUrl: "https://api.example.com",
+      userAgent: "test-agent/1.0",
+      modelRefreshInterval: 3600,
+    };
+
+    const banner = formatBanner(config);
+    expect(banner).toContain("pass-through mode");
+  });
+
+  it("should show fetch failed when API key is set but no registry", () => {
+    const config: Config = {
+      port: 9981,
+      targetUrl: "https://api.example.com",
+      userAgent: "test-agent/1.0",
+      apiKey: "sk-test",
+      modelRefreshInterval: 3600,
+    };
+
+    const banner = formatBanner(config);
+    expect(banner).toContain("fetch failed");
   });
 });
