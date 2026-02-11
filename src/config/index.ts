@@ -23,7 +23,8 @@ export interface Config {
  * Loads configuration from environment variables with defaults
  */
 export function loadConfig(overrides?: Partial<Config>): Config {
-  const port = overrides?.port ?? parseInt(process.env["PORT"] ?? "", 10) || DEFAULTS.PORT;
+  const envPort = parseInt(process.env["PORT"] ?? "", 10);
+  const port = overrides?.port ?? (Number.isNaN(envPort) || envPort === 0 ? DEFAULTS.PORT : envPort);
   const targetUrl = overrides?.targetUrl ?? process.env["TARGET_URL"] ?? DEFAULTS.TARGET_URL;
   const userAgent = overrides?.userAgent ?? process.env["USER_AGENT"] ?? DEFAULTS.USER_AGENT;
 
