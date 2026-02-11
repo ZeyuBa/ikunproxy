@@ -3,7 +3,7 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { loadConfig, DEFAULTS, type Config } from "./index.js";
+import { loadConfig, DEFAULTS } from "./index.js";
 
 describe("config", () => {
   const originalEnv = process.env;

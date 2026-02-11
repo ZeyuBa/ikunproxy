@@ -5,7 +5,7 @@
  * from OpenAI and Anthropic SDKs.
  */
 
-import { describe, it, expect, beforeAll, afterAll, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { createServer } from "./server.js";
 import { loadConfig } from "./config/index.js";
 import type { FastifyInstance } from "fastify";
@@ -44,7 +44,7 @@ describe("Integration: OpenAI SDK patterns", () => {
               { choices: [{ delta: {}, finish_reason: "stop", index: 0 }] },
             ];
 
-            chunks.forEach((chunk, i) => {
+            chunks.forEach((chunk) => {
               res.write(`data: ${JSON.stringify(chunk)}\n\n`);
             });
             res.write("data: [DONE]\n\n");
@@ -113,7 +113,7 @@ describe("Integration: OpenAI SDK patterns", () => {
     });
 
     expect(response.status).toBe(200);
-    const data = await response.json();
+    const data = await response.json() as { choices: Array<{ message: { content: string } }>; model: string };
     expect(data.choices[0].message.content).toBe("Hello! How can I help?");
     expect(data.model).toBe("gpt-4");
   });
@@ -150,7 +150,7 @@ describe("Integration: OpenAI SDK patterns", () => {
     });
 
     expect(response.status).toBe(200);
-    const data = await response.json();
+    const data = await response.json() as { data: Array<{ id: string }> };
     expect(data.data[0].id).toBe("gpt-4");
   });
 
@@ -255,7 +255,7 @@ describe("Integration: Anthropic SDK patterns", () => {
     });
 
     expect(response.status).toBe(200);
-    const data = await response.json();
+    const data = await response.json() as { content: Array<{ text: string }>; model: string };
     expect(data.content[0].text).toBe("Hello from Claude!");
     expect(data.model).toBe("claude-3-opus-20240229");
   });
@@ -374,7 +374,7 @@ describe("Integration: Error handling", () => {
   it("should pass through 401 Unauthorized errors", async () => {
     const response = await fetch(`${proxyUrl}/v1/error/401`);
     expect(response.status).toBe(401);
-    const data = await response.json();
+    const data = await response.json() as { error: { message: string } };
     expect(data.error.message).toBe("Invalid API key");
   });
 
@@ -382,14 +382,14 @@ describe("Integration: Error handling", () => {
     const response = await fetch(`${proxyUrl}/v1/error/429`);
     expect(response.status).toBe(429);
     expect(response.headers.get("retry-after")).toBe("60");
-    const data = await response.json();
+    const data = await response.json() as { error: { message: string } };
     expect(data.error.message).toBe("Rate limit exceeded");
   });
 
   it("should pass through 500 Server errors", async () => {
     const response = await fetch(`${proxyUrl}/v1/error/500`);
     expect(response.status).toBe(500);
-    const data = await response.json();
+    const data = await response.json() as { error: { message: string } };
     expect(data.error.message).toBe("Internal server error");
   });
 });
