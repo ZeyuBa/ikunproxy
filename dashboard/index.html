@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ikunproxy / monitor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="header-title">
+        <span class="header-logo">▸</span>
+        <h1>ikunproxy<span class="header-separator">/</span><span class="header-subtitle">monitor</span></h1>
+      </div>
+      <div class="connection-status" id="connection-status">
+        <span class="status-dot"></span>
+        <span class="status-text">connecting...</span>
+      </div>
+    </header>
+
+    <section class="metrics-grid" id="metrics">
+      <div class="metric-card">
+        <div class="metric-value" id="total-requests">0</div>
+        <div class="metric-label">total_requests</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value" id="success-rate">0%</div>
+        <div class="metric-label">success_rate</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value" id="avg-latency">0ms</div>
+        <div class="metric-label">avg_latency</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value" id="error-rate">0%</div>
+        <div class="metric-label">error_rate</div>
+      </div>
+    </section>
+
+    <div class="main-layout">
+      <section class="feed-section">
+        <h2 class="section-title">
+          <span class="title-icon">◆</span>
+          request_feed
+        </h2>
+        <div class="feed-container" id="request-feed">
+          <div class="feed-empty">
+            <span class="empty-icon">⟳</span>
+            <p>waiting for requests...</p>
+          </div>
+        </div>
+      </section>
+
+      <aside class="stats-sidebar">
+        <section class="stats-section">
+          <h2 class="section-title">
+            <span class="title-icon">◆</span>
+            per_model_usage
+          </h2>
+          <div class="stats-table" id="model-stats">
+            <div class="stats-empty">no data</div>
+          </div>
+        </section>
+
+        <section class="stats-section">
+          <h2 class="section-title">
+            <span class="title-icon">◆</span>
+            per_key_usage
+          </h2>
+          <div class="stats-table" id="key-stats">
+            <div class="stats-empty">no data</div>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

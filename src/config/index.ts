@@ -11,6 +11,8 @@ export const DEFAULTS = {
   TARGET_URL: "https://api.ikuncode.cc",
   USER_AGENT: "claude-code/1.0.108 (darwin-arm64) node/23.3.0",
   MODEL_REFRESH_INTERVAL: 3600, // seconds (1 hour)
+  DASHBOARD_ENABLED: false,
+  DASHBOARD_PORT: 9982,
 } as const;
 
 /** Configuration interface */
@@ -22,6 +24,10 @@ export interface Config {
   apiKey?: string;
   /** How often to refresh the model list from upstream, in seconds. 0 to disable. */
   modelRefreshInterval: number;
+  /** Whether to enable the dashboard web UI */
+  dashboardEnabled: boolean;
+  /** Port for the dashboard web UI */
+  dashboardPort: number;
 }
 
 /**
@@ -44,11 +50,24 @@ export function loadConfig(overrides?: Partial<Config>): Config {
     overrides?.modelRefreshInterval ??
     (Number.isNaN(envRefresh) ? DEFAULTS.MODEL_REFRESH_INTERVAL : envRefresh);
 
+  const dashboardEnabled =
+    overrides?.dashboardEnabled ??
+    (process.env["DASHBOARD_ENABLED"] === "true" ? true : DEFAULTS.DASHBOARD_ENABLED);
+
+  const envDashboardPort = parseInt(process.env["DASHBOARD_PORT"] ?? "", 10);
+  const dashboardPort =
+    overrides?.dashboardPort ??
+    (Number.isNaN(envDashboardPort) || envDashboardPort === 0
+      ? DEFAULTS.DASHBOARD_PORT
+      : envDashboardPort);
+
   return {
     port,
     targetUrl,
     userAgent,
     apiKey,
     modelRefreshInterval,
+    dashboardEnabled,
+    dashboardPort,
   };
 }

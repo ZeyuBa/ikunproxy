@@ -132,6 +132,27 @@ describe("CLI", () => {
       expect(refreshOption).toBeDefined();
     });
 
+    it("should accept --dashboard flag", () => {
+      const startCmd = program.commands.find((cmd) => cmd.name() === "start");
+      expect(startCmd).toBeDefined();
+
+      const dashboardOption = startCmd!.options.find(
+        (opt) => opt.long === "--dashboard"
+      );
+      expect(dashboardOption).toBeDefined();
+      expect(dashboardOption!.short).toBe("-d");
+    });
+
+    it("should accept --dashboard-port option", () => {
+      const startCmd = program.commands.find((cmd) => cmd.name() === "start");
+      expect(startCmd).toBeDefined();
+
+      const dashboardPortOption = startCmd!.options.find(
+        (opt) => opt.long === "--dashboard-port"
+      );
+      expect(dashboardPortOption).toBeDefined();
+    });
+
     it("should parse --port option correctly", async () => {
       let capturedOptions: Record<string, unknown> | null = null;
 
@@ -248,6 +269,54 @@ describe("CLI", () => {
       expect(capturedOptions!["userAgent"]).toBe("custom-agent/1.0");
       expect(capturedOptions!["apiKey"]).toBe("sk-my-key");
     });
+
+    it("should parse --dashboard flag correctly", async () => {
+      let capturedOptions: Record<string, unknown> | null = null;
+
+      const startCmd = program.commands.find((cmd) => cmd.name() === "start");
+      startCmd!.action((options) => {
+        capturedOptions = options;
+      });
+
+      await program.parseAsync(["node", "ikunproxy", "start", "--dashboard"]);
+
+      expect(capturedOptions).toBeDefined();
+      expect(capturedOptions!["dashboard"]).toBe(true);
+    });
+
+    it("should parse -d shorthand for dashboard", async () => {
+      let capturedOptions: Record<string, unknown> | null = null;
+
+      const startCmd = program.commands.find((cmd) => cmd.name() === "start");
+      startCmd!.action((options) => {
+        capturedOptions = options;
+      });
+
+      await program.parseAsync(["node", "ikunproxy", "start", "-d"]);
+
+      expect(capturedOptions).toBeDefined();
+      expect(capturedOptions!["dashboard"]).toBe(true);
+    });
+
+    it("should parse --dashboard-port option correctly", async () => {
+      let capturedOptions: Record<string, unknown> | null = null;
+
+      const startCmd = program.commands.find((cmd) => cmd.name() === "start");
+      startCmd!.action((options) => {
+        capturedOptions = options;
+      });
+
+      await program.parseAsync([
+        "node",
+        "ikunproxy",
+        "start",
+        "--dashboard-port",
+        "8888",
+      ]);
+
+      expect(capturedOptions).toBeDefined();
+      expect(capturedOptions!["dashboardPort"]).toBe("8888");
+    });
   });
 
   describe("start command help", () => {
@@ -266,6 +335,8 @@ describe("formatBanner", () => {
       targetUrl: "https://api.example.com",
       userAgent: "test-agent/1.0",
       modelRefreshInterval: 3600,
+      dashboardEnabled: false,
+      dashboardPort: 9982,
     };
 
     const banner = formatBanner(config);
@@ -278,6 +349,8 @@ describe("formatBanner", () => {
       targetUrl: "https://api.example.com",
       userAgent: "test-agent/1.0",
       modelRefreshInterval: 3600,
+      dashboardEnabled: false,
+      dashboardPort: 9982,
     };
 
     const banner = formatBanner(config);
@@ -290,6 +363,8 @@ describe("formatBanner", () => {
       targetUrl: "https://api.example.com",
       userAgent: "test-agent/1.0",
       modelRefreshInterval: 3600,
+      dashboardEnabled: false,
+      dashboardPort: 9982,
     };
 
     const banner = formatBanner(config);
@@ -302,6 +377,8 @@ describe("formatBanner", () => {
       targetUrl: "https://api.example.com",
       userAgent: "test-agent/1.0",
       modelRefreshInterval: 3600,
+      dashboardEnabled: false,
+      dashboardPort: 9982,
     };
 
     const banner = formatBanner(config);
@@ -314,6 +391,8 @@ describe("formatBanner", () => {
       targetUrl: "https://api.example.com",
       userAgent: "test-agent/1.0",
       modelRefreshInterval: 3600,
+      dashboardEnabled: false,
+      dashboardPort: 9982,
     };
 
     const banner = formatBanner(config);
@@ -327,9 +406,40 @@ describe("formatBanner", () => {
       userAgent: "test-agent/1.0",
       apiKey: "sk-test",
       modelRefreshInterval: 3600,
+      dashboardEnabled: false,
+      dashboardPort: 9982,
     };
 
     const banner = formatBanner(config);
     expect(banner).toContain("fetch failed");
+  });
+
+  it("should show dashboard URL when enabled", () => {
+    const config: Config = {
+      port: 9981,
+      targetUrl: "https://api.example.com",
+      userAgent: "test-agent/1.0",
+      modelRefreshInterval: 3600,
+      dashboardEnabled: true,
+      dashboardPort: 9982,
+    };
+
+    const banner = formatBanner(config);
+    expect(banner).toContain("Dashboard");
+    expect(banner).toContain("9982");
+  });
+
+  it("should not show dashboard URL when disabled", () => {
+    const config: Config = {
+      port: 9981,
+      targetUrl: "https://api.example.com",
+      userAgent: "test-agent/1.0",
+      modelRefreshInterval: 3600,
+      dashboardEnabled: false,
+      dashboardPort: 9982,
+    };
+
+    const banner = formatBanner(config);
+    expect(banner).not.toContain("Dashboard");
   });
 });

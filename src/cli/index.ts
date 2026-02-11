@@ -9,6 +9,7 @@ import chalk from "chalk";
 import dotenv from "dotenv";
 import { loadConfig, DEFAULTS, type Config } from "../config/index.js";
 import { createServer, initializeModels } from "../server.js";
+import { createDashboardServer } from "../dashboard/server.js";
 import type { ModelRegistry } from "../models/index.js";
 import type { FastifyInstance } from "fastify";
 
@@ -26,6 +27,8 @@ export interface StartOptions {
   userAgent?: string;
   apiKey?: string;
   modelRefreshInterval?: string;
+  dashboard?: boolean;
+  dashboardPort?: string;
 }
 
 /**
@@ -44,6 +47,14 @@ export function formatBanner(
     chalk.white("  Proxying to: ") + chalk.yellow(config.targetUrl),
     chalk.white("  User-Agent:  ") + chalk.gray(config.userAgent),
   ];
+
+  // Show dashboard info if enabled
+  if (config.dashboardEnabled) {
+    lines.push(
+      chalk.white("  Dashboard:   ") +
+        chalk.magenta(`http://localhost:${config.dashboardPort}`)
+    );
+  }
 
   // Show model information
   if (modelRegistry && modelRegistry.hasModels()) {
@@ -90,13 +101,19 @@ export function formatBanner(
 /**
  * Sets up graceful shutdown handlers for the server
  */
-export function setupGracefulShutdown(server: FastifyInstance): void {
+export function setupGracefulShutdown(
+  server: FastifyInstance,
+  dashboardServer?: FastifyInstance
+): void {
   const shutdown = async (signal: string) => {
     console.log(
       chalk.yellow(`\n  Received ${signal}, shutting down gracefully...`)
     );
     try {
       await server.close();
+      if (dashboardServer) {
+        await dashboardServer.close();
+      }
       console.log(chalk.green("  Server closed successfully"));
       process.exit(0);
     } catch (err) {
@@ -127,12 +144,22 @@ export async function startServer(options: StartOptions): Promise<void> {
     process.exit(1);
   }
 
+  const dashboardPort = options.dashboardPort
+    ? parseInt(options.dashboardPort, 10)
+    : undefined;
+  if (dashboardPort !== undefined && (isNaN(dashboardPort) || dashboardPort < 1 || dashboardPort > 65535)) {
+    console.error(chalk.red(`  Invalid dashboard-port: ${options.dashboardPort}. Must be 1-65535.`));
+    process.exit(1);
+  }
+
   const config = loadConfig({
     port,
     targetUrl: options.target,
     userAgent: options.userAgent,
     apiKey: options.apiKey,
     modelRefreshInterval,
+    dashboardEnabled: options.dashboard ?? undefined,
+    dashboardPort,
   });
 
   const server = createServer(config);
@@ -140,8 +167,22 @@ export async function startServer(options: StartOptions): Promise<void> {
   // Initialize model registry (fetches models from upstream if API key is set)
   const modelRegistry = await initializeModels(server);
 
+  // Start dashboard server if enabled
+  let dashboardServer: FastifyInstance | undefined;
+  if (config.dashboardEnabled) {
+    try {
+      dashboardServer = await createDashboardServer({
+        port: config.dashboardPort,
+        staticPath: "dist/dashboard",
+      });
+    } catch (err) {
+      console.error(chalk.red("Failed to start dashboard server:"), err);
+      process.exit(1);
+    }
+  }
+
   // Set up graceful shutdown
-  setupGracefulShutdown(server);
+  setupGracefulShutdown(server, dashboardServer);
 
   try {
     await server.listen({ port: config.port, host: "127.0.0.1" });
@@ -188,6 +229,14 @@ export function createProgram(): Command {
     .option(
       "--model-refresh-interval <seconds>",
       `Interval to refresh model list in seconds, 0 to disable (default: ${DEFAULTS.MODEL_REFRESH_INTERVAL})`
+    )
+    .option(
+      "-d, --dashboard",
+      "Enable the web monitoring dashboard"
+    )
+    .option(
+      "--dashboard-port <port>",
+      `Port for the dashboard web UI (default: ${DEFAULTS.DASHBOARD_PORT})`
     )
     .action(async (options: StartOptions) => {
       await startServer(options);
