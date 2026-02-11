@@ -3,8 +3,9 @@
  */
 
 import { describe, it, expect, beforeEach, vi, afterEach } from "vitest";
-import { createProgram } from "./index.js";
+import { createProgram, formatBanner } from "./index.js";
 import type { Command } from "commander";
+import type { Config } from "../config/index.js";
 
 describe("CLI", () => {
   let program: Command;
@@ -194,5 +195,51 @@ describe("CLI", () => {
         program.parse(["node", "ikunproxy", "start", "--help"]);
       }).toThrow();
     });
+  });
+});
+
+describe("formatBanner", () => {
+  it("should include port in the banner", () => {
+    const config: Config = {
+      port: 9981,
+      targetUrl: "https://api.example.com",
+      userAgent: "test-agent/1.0",
+    };
+
+    const banner = formatBanner(config);
+    expect(banner).toContain("9981");
+  });
+
+  it("should include target URL in the banner", () => {
+    const config: Config = {
+      port: 9981,
+      targetUrl: "https://api.example.com",
+      userAgent: "test-agent/1.0",
+    };
+
+    const banner = formatBanner(config);
+    expect(banner).toContain("https://api.example.com");
+  });
+
+  it("should include User-Agent in the banner", () => {
+    const config: Config = {
+      port: 9981,
+      targetUrl: "https://api.example.com",
+      userAgent: "test-agent/1.0",
+    };
+
+    const banner = formatBanner(config);
+    expect(banner).toContain("test-agent/1.0");
+  });
+
+  it("should include ikunproxy branding", () => {
+    const config: Config = {
+      port: 9981,
+      targetUrl: "https://api.example.com",
+      userAgent: "test-agent/1.0",
+    };
+
+    const banner = formatBanner(config);
+    expect(banner.toLowerCase()).toContain("ikunproxy");
   });
 });

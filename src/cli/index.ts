@@ -5,8 +5,10 @@
  */
 
 import { Command } from "commander";
-import { loadConfig, DEFAULTS } from "../config/index.js";
+import chalk from "chalk";
+import { loadConfig, DEFAULTS, type Config } from "../config/index.js";
 import { createServer } from "../server.js";
+import type { FastifyInstance } from "fastify";
 
 const VERSION = "0.1.0";
 
@@ -17,6 +19,44 @@ export interface StartOptions {
   port?: string;
   target?: string;
   userAgent?: string;
+}
+
+/**
+ * Formats the startup banner with configuration info
+ */
+export function formatBanner(config: Config): string {
+  const lines = [
+    "",
+    chalk.cyan.bold("  ikunproxy") + chalk.gray(` v${VERSION}`),
+    "",
+    chalk.white("  Listening:   ") + chalk.green(`http://localhost:${config.port}`),
+    chalk.white("  Proxying to: ") + chalk.yellow(config.targetUrl),
+    chalk.white("  User-Agent:  ") + chalk.gray(config.userAgent),
+    "",
+    chalk.gray("  Press Ctrl+C to stop"),
+    "",
+  ];
+  return lines.join("\n");
+}
+
+/**
+ * Sets up graceful shutdown handlers for the server
+ */
+export function setupGracefulShutdown(server: FastifyInstance): void {
+  const shutdown = async (signal: string) => {
+    console.log(chalk.yellow(`\n  Received ${signal}, shutting down gracefully...`));
+    try {
+      await server.close();
+      console.log(chalk.green("  Server closed successfully"));
+      process.exit(0);
+    } catch (err) {
+      console.error(chalk.red("  Error during shutdown:"), err);
+      process.exit(1);
+    }
+  };
+
+  process.on("SIGINT", () => shutdown("SIGINT"));
+  process.on("SIGTERM", () => shutdown("SIGTERM"));
 }
 
 /**
@@ -31,13 +71,14 @@ export async function startServer(options: StartOptions): Promise<void> {
 
   const server = createServer(config);
 
+  // Set up graceful shutdown
+  setupGracefulShutdown(server);
+
   try {
     await server.listen({ port: config.port, host: "0.0.0.0" });
-    console.log(`ikunproxy listening on http://localhost:${config.port}`);
-    console.log(`Proxying to: ${config.targetUrl}`);
-    console.log(`User-Agent: ${config.userAgent}`);
+    console.log(formatBanner(config));
   } catch (err) {
-    console.error("Failed to start server:", err);
+    console.error(chalk.red("Failed to start server:"), err);
     process.exit(1);
   }
 }
