@@ -8,6 +8,7 @@ A transparent API proxy for OpenAI and Anthropic SDKs with Cloudflare bypass.
 - **Cloudflare bypass** - Spoofs User-Agent to bypass Cloudflare blocks
 - **SSE streaming support** - Full support for streaming responses
 - **Error passthrough** - Preserves upstream error responses and headers
+- **Web monitoring dashboard** - Real-time request feed, metrics, and usage stats
 - **Zero configuration** - Works out of the box with sensible defaults
 
 ## Installation
@@ -100,10 +101,14 @@ const message = await client.messages.create({
 ikunproxy start [options]
 
 Options:
-  -p, --port <port>          Port to listen on (default: 9981)
-  -t, --target <url>         Target upstream URL (default: https://api.ikuncode.cc)
-  -u, --user-agent <string>  User-Agent header for upstream requests
-  -h, --help                 Display help
+  -p, --port <port>                   Port to listen on (default: 9981)
+  -t, --target <url>                  Target upstream URL (default: https://api.ikuncode.cc)
+  -u, --user-agent <string>           User-Agent header for upstream requests
+  -k, --api-key <key>                 API key for model discovery from upstream
+  --model-refresh-interval <seconds>  Model list refresh interval (default: 3600)
+  -d, --dashboard                     Enable the web monitoring dashboard
+  --dashboard-port <port>             Dashboard port (default: 9982)
+  -h, --help                          Display help
 ```
 
 ### Environment Variables
@@ -122,6 +127,9 @@ USER_AGENT=claude-code/1.0.108 (darwin-arm64) node/23.3.0
 | `PORT` | `9981` | Port to listen on |
 | `TARGET_URL` | `https://api.ikuncode.cc` | Upstream API URL |
 | `USER_AGENT` | `claude-code/1.0.108 (darwin-arm64) node/23.3.0` | User-Agent for upstream requests |
+| `API_KEY` | - | API key for model discovery |
+| `DASHBOARD_ENABLED` | `false` | Enable the monitoring dashboard |
+| `DASHBOARD_PORT` | `9982` | Port for the dashboard web UI |
 
 ### Configuration Priority
 
@@ -200,6 +208,55 @@ ikunproxy transparently passes through all upstream errors:
 - **4xx errors** (401, 429, etc.) are forwarded with original response body and headers
 - **5xx errors** are forwarded as-is
 - **Connection errors** return 502 Bad Gateway with error details
+
+## Monitoring Dashboard
+
+ikunproxy includes a built-in web dashboard for real-time monitoring of proxy traffic.
+
+### Starting the Dashboard
+
+```bash
+# Enable dashboard with -d flag
+ikunproxy start -d
+
+# Custom dashboard port
+ikunproxy start -d --dashboard-port 8888
+
+# Or via environment variable
+DASHBOARD_ENABLED=true ikunproxy start
+```
+
+Open `http://localhost:9982` in your browser to view the dashboard.
+
+### Dashboard Features
+
+- **Metrics summary** - Total requests, success rate, average latency, error rate
+- **Live request feed** - Real-time feed of all proxy requests with status codes, latency, and model info
+- **Per-model usage** - Request counts, token usage (input/output), and average latency per model
+- **Per-key usage** - Request counts and token usage per API key (keys are masked for security)
+- **Auto-reconnect** - Dashboard reconnects automatically if the WebSocket connection drops
+
+### WebSocket API
+
+The dashboard communicates via WebSocket at `ws://localhost:9982/ws`. Messages are JSON with the format:
+
+```json
+{
+  "type": "request_complete",
+  "payload": {
+    "id": "req-123",
+    "method": "POST",
+    "path": "/v1/chat/completions",
+    "status": 200,
+    "latency": 1234,
+    "timestamp": "2026-01-01T00:00:00.000Z",
+    "model": "gpt-4",
+    "inputTokens": 100,
+    "outputTokens": 50,
+    "apiKey": "sk-...abcd"
+  }
+}
+```
 
 ## Development
 

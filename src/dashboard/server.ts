@@ -1,12 +1,46 @@
 import Fastify, { type FastifyInstance } from "fastify";
 import fastifyWebsocket from "@fastify/websocket";
 import fastifyStatic from "@fastify/static";
-import { join, isAbsolute } from "node:path";
+import { join, dirname, isAbsolute } from "node:path";
+import { fileURLToPath } from "node:url";
 import { existsSync } from "node:fs";
 
 export interface DashboardServerOptions {
   port: number;
   staticPath: string;
+}
+
+/**
+ * Resolves the dashboard static assets path.
+ * Tries multiple locations to support both development and global install.
+ */
+function resolveStaticPath(requestedPath: string): string {
+  // 1. If absolute and exists, use it directly
+  if (isAbsolute(requestedPath) && existsSync(requestedPath)) {
+    return requestedPath;
+  }
+
+  // 2. Relative to package root (via import.meta.url)
+  //    In the built bundle, this file lives at dist/index.js
+  //    so the dashboard assets are at dist/dashboard/
+  const packageRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
+  const fromPackage = join(packageRoot, requestedPath);
+  if (existsSync(fromPackage)) {
+    return fromPackage;
+  }
+
+  // 3. Relative to cwd (development fallback)
+  const fromCwd = join(process.cwd(), requestedPath);
+  if (existsSync(fromCwd)) {
+    return fromCwd;
+  }
+
+  throw new Error(
+    `Dashboard static path not found. Searched:\n` +
+    `  - ${requestedPath}\n` +
+    `  - ${fromPackage}\n` +
+    `  - ${fromCwd}`
+  );
 }
 
 /**
@@ -22,15 +56,8 @@ export async function createDashboardServer(
   // Register WebSocket plugin
   await server.register(fastifyWebsocket);
 
-  // Resolve static path to absolute path
-  let staticPath = options.staticPath;
-  if (!isAbsolute(staticPath)) {
-    staticPath = join(process.cwd(), staticPath);
-  }
-
-  if (!existsSync(staticPath)) {
-    throw new Error(`Dashboard static path does not exist: ${staticPath}`);
-  }
+  // Resolve static path — works from any cwd
+  const staticPath = resolveStaticPath(options.staticPath);
 
   // Register static file serving
   await server.register(fastifyStatic, {
