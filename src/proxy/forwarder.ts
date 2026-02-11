@@ -6,51 +6,7 @@
 
 import type { FastifyRequest, FastifyReply } from "fastify";
 import type { Config } from "../config/index.js";
-
-/** Headers that should not be forwarded (hop-by-hop headers) */
-const HOP_BY_HOP_HEADERS = new Set([
-  "connection",
-  "keep-alive",
-  "proxy-authenticate",
-  "proxy-authorization",
-  "te",
-  "trailers",
-  "transfer-encoding",
-  "upgrade",
-  "host",
-]);
-
-/**
- * Builds headers to forward to upstream, filtering hop-by-hop headers
- * and setting the User-Agent
- */
-export function buildUpstreamHeaders(
-  incomingHeaders: Record<string, string | string[] | undefined>,
-  userAgent: string
-): Record<string, string> {
-  const headers: Record<string, string> = {};
-
-  for (const [key, value] of Object.entries(incomingHeaders)) {
-    const lowerKey = key.toLowerCase();
-
-    // Skip hop-by-hop headers
-    if (HOP_BY_HOP_HEADERS.has(lowerKey)) {
-      continue;
-    }
-
-    // Convert array headers to comma-separated string
-    if (Array.isArray(value)) {
-      headers[key] = value.join(", ");
-    } else if (value !== undefined) {
-      headers[key] = value;
-    }
-  }
-
-  // Set the User-Agent for Cloudflare bypass
-  headers["user-agent"] = userAgent;
-
-  return headers;
-}
+import { buildUpstreamHeaders, HOP_BY_HOP_HEADERS } from "./headers.js";
 
 /**
  * Forwards a request to the upstream API
