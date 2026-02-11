@@ -6,9 +6,13 @@
 
 import { Command } from "commander";
 import chalk from "chalk";
+import dotenv from "dotenv";
 import { loadConfig, DEFAULTS, type Config } from "../config/index.js";
 import { createServer } from "../server.js";
 import type { FastifyInstance } from "fastify";
+
+// Load .env file at startup
+dotenv.config();
 
 const VERSION = "0.1.0";
 
