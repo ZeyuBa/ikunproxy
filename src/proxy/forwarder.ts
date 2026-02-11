@@ -44,8 +44,22 @@ export async function forwardRequest(
     }
   }
 
-  // Forward the request to upstream
-  const upstreamResponse = await fetch(url.toString(), fetchOptions);
+  let upstreamResponse: Response;
+  try {
+    // Forward the request to upstream
+    upstreamResponse = await fetch(url.toString(), fetchOptions);
+  } catch (error) {
+    // Connection error - return 502 Bad Gateway
+    reply.status(502);
+    reply.header("Content-Type", "application/json");
+    return reply.send({
+      error: {
+        type: "proxy_error",
+        message: "Failed to connect to upstream server",
+        details: error instanceof Error ? error.message : String(error),
+      },
+    });
+  }
 
   // Set response status
   reply.status(upstreamResponse.status);
