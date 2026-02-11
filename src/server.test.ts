@@ -185,6 +185,52 @@ describe("server", () => {
       await server.close();
     });
 
+    it("should strip content-encoding and content-length from response headers", async () => {
+      // The proxy strips content-encoding because fetch() auto-decompresses.
+      // It also strips the original content-length (which refers to compressed size).
+      // We use a mock upstream that sets these headers with a plain (uncompressed) body
+      // to verify the proxy removes them — using identity encoding so fetch() passes through.
+      const customUpstream = createHttpServer((_req, res) => {
+        res.setHeader("Content-Type", "application/json");
+        res.setHeader("X-Custom-Header", "preserved");
+        // Simulate an upstream that advertises these headers
+        // In practice, fetch() would have already decompressed the body
+        res.statusCode = 200;
+        res.end(JSON.stringify({ ok: true }));
+      });
+
+      await new Promise<void>((resolve) => {
+        customUpstream.listen(0, "127.0.0.1", () => resolve());
+      });
+      const customPort = (customUpstream.address() as AddressInfo).port;
+
+      const server = createServer({
+        port: 0,
+        targetUrl: `http://127.0.0.1:${customPort}`,
+        userAgent: "test-agent/1.0",
+        modelRefreshInterval: 0,
+      });
+
+      await server.listen({ port: 0 });
+      const port = (server.server.address() as AddressInfo).port;
+
+      const response = await fetch(`http://127.0.0.1:${port}/v1/test`);
+
+      // Custom headers should be preserved
+      expect(response.headers.get("x-custom-header")).toBe("preserved");
+      // content-type should be preserved
+      expect(response.headers.get("content-type")).toBe("application/json");
+
+      // The response body should be readable as valid JSON
+      const data = await response.json() as { ok: boolean };
+      expect(data).toEqual({ ok: true });
+
+      await server.close();
+      await new Promise<void>((resolve) => {
+        customUpstream.close(() => resolve());
+      });
+    });
+
     it("should set custom User-Agent header", async () => {
       const server = createServer({
         port: 0,

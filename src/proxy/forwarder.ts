@@ -64,16 +64,28 @@ export async function forwardRequest(
   // Set response status
   reply.status(upstreamResponse.status);
 
+  // Headers to skip in the response: hop-by-hop headers plus encoding headers
+  // that are no longer valid because fetch() automatically decompresses the body.
+  const skipResponseHeaders = new Set([
+    ...HOP_BY_HOP_HEADERS,
+    "content-encoding",
+    "content-length",
+  ]);
+
   // Forward response headers
   for (const [key, value] of upstreamResponse.headers.entries()) {
     const lowerKey = key.toLowerCase();
-    // Skip hop-by-hop headers
-    if (!HOP_BY_HOP_HEADERS.has(lowerKey)) {
+    if (!skipResponseHeaders.has(lowerKey)) {
       reply.header(key, value);
     }
   }
 
-  // Send response body
+  // Stream response body directly when possible to support SSE and large responses
+  if (upstreamResponse.body) {
+    return reply.send(upstreamResponse.body);
+  }
+
+  // Fallback: read body as text
   const responseBody = await upstreamResponse.text();
   return reply.send(responseBody);
 }
