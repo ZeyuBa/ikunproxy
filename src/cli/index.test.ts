@@ -1,0 +1,198 @@
+/**
+ * Tests for CLI module
+ */
+
+import { describe, it, expect, beforeEach, vi, afterEach } from "vitest";
+import { createProgram } from "./index.js";
+import type { Command } from "commander";
+
+describe("CLI", () => {
+  let program: Command;
+  let exitSpy: ReturnType<typeof vi.spyOn>;
+  let consoleLogSpy: ReturnType<typeof vi.spyOn>;
+  let consoleErrorSpy: ReturnType<typeof vi.spyOn>;
+
+  beforeEach(() => {
+    program = createProgram();
+    // Prevent process.exit from actually exiting during tests
+    exitSpy = vi.spyOn(process, "exit").mockImplementation(() => {
+      throw new Error("process.exit called");
+    });
+    consoleLogSpy = vi.spyOn(console, "log").mockImplementation(() => {});
+    consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    // Configure program to not exit on error
+    program.exitOverride();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  describe("createProgram", () => {
+    it("should create a program with correct name", () => {
+      expect(program.name()).toBe("ikunproxy");
+    });
+
+    it("should have correct description", () => {
+      expect(program.description()).toContain("transparent API proxy");
+    });
+
+    it("should have version set", () => {
+      expect(program.version()).toBe("0.1.0");
+    });
+  });
+
+  describe("--version flag", () => {
+    it("should output version when --version is passed", () => {
+      expect(() => {
+        program.parse(["node", "ikunproxy", "--version"]);
+      }).toThrow(); // Commander throws after outputting version
+
+      // Check that version was written
+      const output = program.configureOutput();
+      expect(output).toBeDefined();
+    });
+
+    it("should output version when -V is passed", () => {
+      expect(() => {
+        program.parse(["node", "ikunproxy", "-V"]);
+      }).toThrow();
+    });
+  });
+
+  describe("--help flag", () => {
+    it("should show help when --help is passed", () => {
+      expect(() => {
+        program.parse(["node", "ikunproxy", "--help"]);
+      }).toThrow(); // Commander throws after outputting help
+    });
+
+    it("should show help when -h is passed", () => {
+      expect(() => {
+        program.parse(["node", "ikunproxy", "-h"]);
+      }).toThrow();
+    });
+  });
+
+  describe("start command", () => {
+    it("should have a start command", () => {
+      const commands = program.commands.map((cmd) => cmd.name());
+      expect(commands).toContain("start");
+    });
+
+    it("should accept --port option", () => {
+      const startCmd = program.commands.find((cmd) => cmd.name() === "start");
+      expect(startCmd).toBeDefined();
+
+      const portOption = startCmd!.options.find(
+        (opt) => opt.long === "--port"
+      );
+      expect(portOption).toBeDefined();
+      expect(portOption!.short).toBe("-p");
+    });
+
+    it("should accept --target option", () => {
+      const startCmd = program.commands.find((cmd) => cmd.name() === "start");
+      expect(startCmd).toBeDefined();
+
+      const targetOption = startCmd!.options.find(
+        (opt) => opt.long === "--target"
+      );
+      expect(targetOption).toBeDefined();
+      expect(targetOption!.short).toBe("-t");
+    });
+
+    it("should accept --user-agent option", () => {
+      const startCmd = program.commands.find((cmd) => cmd.name() === "start");
+      expect(startCmd).toBeDefined();
+
+      const uaOption = startCmd!.options.find(
+        (opt) => opt.long === "--user-agent"
+      );
+      expect(uaOption).toBeDefined();
+      expect(uaOption!.short).toBe("-u");
+    });
+
+    it("should parse --port option correctly", async () => {
+      let capturedOptions: Record<string, unknown> | null = null;
+
+      const startCmd = program.commands.find((cmd) => cmd.name() === "start");
+      startCmd!.action((options) => {
+        capturedOptions = options;
+      });
+
+      await program.parseAsync(["node", "ikunproxy", "start", "--port", "8080"]);
+
+      expect(capturedOptions).toBeDefined();
+      expect(capturedOptions!["port"]).toBe("8080");
+    });
+
+    it("should parse -p shorthand for port", async () => {
+      let capturedOptions: Record<string, unknown> | null = null;
+
+      const startCmd = program.commands.find((cmd) => cmd.name() === "start");
+      startCmd!.action((options) => {
+        capturedOptions = options;
+      });
+
+      await program.parseAsync(["node", "ikunproxy", "start", "-p", "3000"]);
+
+      expect(capturedOptions).toBeDefined();
+      expect(capturedOptions!["port"]).toBe("3000");
+    });
+
+    it("should parse --target option correctly", async () => {
+      let capturedOptions: Record<string, unknown> | null = null;
+
+      const startCmd = program.commands.find((cmd) => cmd.name() === "start");
+      startCmd!.action((options) => {
+        capturedOptions = options;
+      });
+
+      await program.parseAsync([
+        "node",
+        "ikunproxy",
+        "start",
+        "--target",
+        "https://api.example.com",
+      ]);
+
+      expect(capturedOptions).toBeDefined();
+      expect(capturedOptions!["target"]).toBe("https://api.example.com");
+    });
+
+    it("should parse multiple options together", async () => {
+      let capturedOptions: Record<string, unknown> | null = null;
+
+      const startCmd = program.commands.find((cmd) => cmd.name() === "start");
+      startCmd!.action((options) => {
+        capturedOptions = options;
+      });
+
+      await program.parseAsync([
+        "node",
+        "ikunproxy",
+        "start",
+        "-p",
+        "8080",
+        "-t",
+        "https://api.openai.com",
+        "-u",
+        "custom-agent/1.0",
+      ]);
+
+      expect(capturedOptions).toBeDefined();
+      expect(capturedOptions!["port"]).toBe("8080");
+      expect(capturedOptions!["target"]).toBe("https://api.openai.com");
+      expect(capturedOptions!["userAgent"]).toBe("custom-agent/1.0");
+    });
+  });
+
+  describe("start command help", () => {
+    it("should show help for start command", () => {
+      expect(() => {
+        program.parse(["node", "ikunproxy", "start", "--help"]);
+      }).toThrow();
+    });
+  });
+});
