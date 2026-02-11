@@ -113,14 +113,26 @@ export function setupGracefulShutdown(server: FastifyInstance): void {
  * Starts the proxy server with the given options
  */
 export async function startServer(options: StartOptions): Promise<void> {
+  const port = options.port ? parseInt(options.port, 10) : undefined;
+  if (port !== undefined && (isNaN(port) || port < 1 || port > 65535)) {
+    console.error(chalk.red(`  Invalid port: ${options.port}. Must be 1-65535.`));
+    process.exit(1);
+  }
+
+  const modelRefreshInterval = options.modelRefreshInterval
+    ? parseInt(options.modelRefreshInterval, 10)
+    : undefined;
+  if (modelRefreshInterval !== undefined && (isNaN(modelRefreshInterval) || modelRefreshInterval < 0)) {
+    console.error(chalk.red("  Invalid model-refresh-interval. Must be >= 0."));
+    process.exit(1);
+  }
+
   const config = loadConfig({
-    port: options.port ? parseInt(options.port, 10) : undefined,
+    port,
     targetUrl: options.target,
     userAgent: options.userAgent,
     apiKey: options.apiKey,
-    modelRefreshInterval: options.modelRefreshInterval
-      ? parseInt(options.modelRefreshInterval, 10)
-      : undefined,
+    modelRefreshInterval,
   });
 
   const server = createServer(config);
@@ -132,7 +144,7 @@ export async function startServer(options: StartOptions): Promise<void> {
   setupGracefulShutdown(server);
 
   try {
-    await server.listen({ port: config.port, host: "0.0.0.0" });
+    await server.listen({ port: config.port, host: "127.0.0.1" });
     console.log(formatBanner(config, modelRegistry));
   } catch (err) {
     console.error(chalk.red("Failed to start server:"), err);

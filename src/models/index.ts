@@ -69,7 +69,7 @@ export class ModelRegistry {
    * Updates the cached model list on success.
    * On failure, retains the previous model list and records the error.
    */
-  async fetchModels(): Promise<void> {
+  private async fetchModels(): Promise<void> {
     const url = `${this.config.targetUrl}/v1/models`;
 
     try {
@@ -79,6 +79,7 @@ export class ModelRegistry {
           Authorization: `Bearer ${this.config.apiKey}`,
           "user-agent": this.config.userAgent,
         },
+        signal: AbortSignal.timeout(30_000),
       });
 
       if (!response.ok) {

@@ -9,6 +9,25 @@ import type { Config } from "../config/index.js";
 import { buildUpstreamHeaders, HOP_BY_HOP_HEADERS } from "./headers.js";
 
 /**
+ * Checks whether a request is a streaming request based on body or Accept header
+ */
+function isStreamingRequest(request: FastifyRequest): boolean {
+  const accept = request.headers["accept"] ?? "";
+  if (accept.includes("text/event-stream")) {
+    return true;
+  }
+  if (typeof request.body === "string") {
+    try {
+      const parsed = JSON.parse(request.body) as Record<string, unknown>;
+      return parsed.stream === true;
+    } catch {
+      return false;
+    }
+  }
+  return false;
+}
+
+/**
  * Forwards a request to the upstream API
  */
 export async function forwardRequest(
@@ -46,8 +65,12 @@ export async function forwardRequest(
 
   let upstreamResponse: Response;
   try {
-    // Forward the request to upstream
-    upstreamResponse = await fetch(url.toString(), fetchOptions);
+    // Forward the request to upstream (30s timeout for regular, 300s for streaming)
+    const timeoutMs = isStreamingRequest(request) ? 300_000 : 30_000;
+    upstreamResponse = await fetch(url.toString(), {
+      ...fetchOptions,
+      signal: AbortSignal.timeout(timeoutMs),
+    });
   } catch (error) {
     // Connection error - return 502 Bad Gateway
     reply.status(502);

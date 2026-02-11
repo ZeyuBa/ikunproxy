@@ -13,10 +13,11 @@ import { type Config } from "./config/index.js";
 import { ModelRegistry } from "./models/index.js";
 import { forwardRequest } from "./proxy/forwarder.js";
 
-/** Extended server instance with model registry attached */
-export interface ProxyServer {
-  server: FastifyInstance;
-  modelRegistry: ModelRegistry;
+/** Augment Fastify with the model registry decorator */
+declare module "fastify" {
+  interface FastifyInstance {
+    modelRegistry: ModelRegistry;
+  }
 }
 
 /**
@@ -87,8 +88,7 @@ export function createServer(config: Config): FastifyInstance {
 export async function initializeModels(
   server: FastifyInstance
 ): Promise<ModelRegistry> {
-  const registry = (server as unknown as { modelRegistry: ModelRegistry })
-    .modelRegistry;
+  const registry = server.modelRegistry;
   await registry.initialize();
   return registry;
 }
