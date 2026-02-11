@@ -39,7 +39,7 @@ describe("config", () => {
     });
 
     it("should have correct default MODEL_REFRESH_INTERVAL", () => {
-      expect(DEFAULTS.MODEL_REFRESH_INTERVAL).toBe(3600);
+      expect(DEFAULTS.MODEL_REFRESH_INTERVAL).toBe(86400);
     });
   });
 

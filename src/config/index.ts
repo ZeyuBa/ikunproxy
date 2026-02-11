@@ -10,7 +10,7 @@ export const DEFAULTS = {
   PORT: 9981,
   TARGET_URL: "https://api.ikuncode.cc",
   USER_AGENT: "claude-code/1.0.108 (darwin-arm64) node/23.3.0",
-  MODEL_REFRESH_INTERVAL: 3600, // seconds (1 hour)
+  MODEL_REFRESH_INTERVAL: 86400, // seconds (1 day)
   DASHBOARD_ENABLED: false,
   DASHBOARD_PORT: 9982,
 } as const;

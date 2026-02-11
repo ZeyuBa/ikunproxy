@@ -334,7 +334,7 @@ describe("formatBanner", () => {
       port: 9981,
       targetUrl: "https://api.example.com",
       userAgent: "test-agent/1.0",
-      modelRefreshInterval: 3600,
+      modelRefreshInterval: 86400,
       dashboardEnabled: false,
       dashboardPort: 9982,
     };
@@ -348,7 +348,7 @@ describe("formatBanner", () => {
       port: 9981,
       targetUrl: "https://api.example.com",
       userAgent: "test-agent/1.0",
-      modelRefreshInterval: 3600,
+      modelRefreshInterval: 86400,
       dashboardEnabled: false,
       dashboardPort: 9982,
     };
@@ -362,7 +362,7 @@ describe("formatBanner", () => {
       port: 9981,
       targetUrl: "https://api.example.com",
       userAgent: "test-agent/1.0",
-      modelRefreshInterval: 3600,
+      modelRefreshInterval: 86400,
       dashboardEnabled: false,
       dashboardPort: 9982,
     };
@@ -376,7 +376,7 @@ describe("formatBanner", () => {
       port: 9981,
       targetUrl: "https://api.example.com",
       userAgent: "test-agent/1.0",
-      modelRefreshInterval: 3600,
+      modelRefreshInterval: 86400,
       dashboardEnabled: false,
       dashboardPort: 9982,
     };
@@ -390,7 +390,7 @@ describe("formatBanner", () => {
       port: 9981,
       targetUrl: "https://api.example.com",
       userAgent: "test-agent/1.0",
-      modelRefreshInterval: 3600,
+      modelRefreshInterval: 86400,
       dashboardEnabled: false,
       dashboardPort: 9982,
     };
@@ -405,7 +405,7 @@ describe("formatBanner", () => {
       targetUrl: "https://api.example.com",
       userAgent: "test-agent/1.0",
       apiKey: "sk-test",
-      modelRefreshInterval: 3600,
+      modelRefreshInterval: 86400,
       dashboardEnabled: false,
       dashboardPort: 9982,
     };
@@ -419,7 +419,7 @@ describe("formatBanner", () => {
       port: 9981,
       targetUrl: "https://api.example.com",
       userAgent: "test-agent/1.0",
-      modelRefreshInterval: 3600,
+      modelRefreshInterval: 86400,
       dashboardEnabled: true,
       dashboardPort: 9982,
     };
@@ -434,7 +434,7 @@ describe("formatBanner", () => {
       port: 9981,
       targetUrl: "https://api.example.com",
       userAgent: "test-agent/1.0",
-      modelRefreshInterval: 3600,
+      modelRefreshInterval: 86400,
       dashboardEnabled: false,
       dashboardPort: 9982,
     };
