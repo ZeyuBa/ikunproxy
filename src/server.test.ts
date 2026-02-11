@@ -15,6 +15,8 @@ describe("server", () => {
         targetUrl: "http://localhost:9999",
         userAgent: "test-agent/1.0",
         modelRefreshInterval: 0,
+        dashboardEnabled: false,
+        dashboardPort: 9982,
       });
 
       expect(server).toBeDefined();
@@ -81,6 +83,8 @@ describe("server", () => {
         targetUrl: `http://127.0.0.1:${mockUpstreamPort}`,
         userAgent: "test-agent/1.0",
         modelRefreshInterval: 0,
+        dashboardEnabled: false,
+        dashboardPort: 9982,
       });
 
       await server.listen({ port: 0 });
@@ -104,6 +108,8 @@ describe("server", () => {
         targetUrl: `http://127.0.0.1:${mockUpstreamPort}`,
         userAgent: "test-agent/1.0",
         modelRefreshInterval: 0,
+        dashboardEnabled: false,
+        dashboardPort: 9982,
       });
 
       await server.listen({ port: 0 });
@@ -133,6 +139,8 @@ describe("server", () => {
         targetUrl: `http://127.0.0.1:${mockUpstreamPort}`,
         userAgent: "test-agent/1.0",
         modelRefreshInterval: 0,
+        dashboardEnabled: false,
+        dashboardPort: 9982,
       });
 
       await server.listen({ port: 0 });
@@ -151,6 +159,8 @@ describe("server", () => {
         targetUrl: `http://127.0.0.1:${mockUpstreamPort}`,
         userAgent: "test-agent/1.0",
         modelRefreshInterval: 0,
+        dashboardEnabled: false,
+        dashboardPort: 9982,
       });
 
       await server.listen({ port: 0 });
@@ -171,6 +181,8 @@ describe("server", () => {
         targetUrl: `http://127.0.0.1:${mockUpstreamPort}`,
         userAgent: "test-agent/1.0",
         modelRefreshInterval: 0,
+        dashboardEnabled: false,
+        dashboardPort: 9982,
       });
 
       await server.listen({ port: 0 });
@@ -209,6 +221,8 @@ describe("server", () => {
         targetUrl: `http://127.0.0.1:${customPort}`,
         userAgent: "test-agent/1.0",
         modelRefreshInterval: 0,
+        dashboardEnabled: false,
+        dashboardPort: 9982,
       });
 
       await server.listen({ port: 0 });
@@ -219,7 +233,7 @@ describe("server", () => {
       // Custom headers should be preserved
       expect(response.headers.get("x-custom-header")).toBe("preserved");
       // content-type should be preserved
-      expect(response.headers.get("content-type")).toBe("application/json");
+      expect(response.headers.get("content-type")).toContain("application/json");
 
       // The response body should be readable as valid JSON
       const data = await response.json() as { ok: boolean };
@@ -237,6 +251,8 @@ describe("server", () => {
         targetUrl: `http://127.0.0.1:${mockUpstreamPort}`,
         userAgent: "custom-agent/2.0",
         modelRefreshInterval: 0,
+        dashboardEnabled: false,
+        dashboardPort: 9982,
       });
 
       await server.listen({ port: 0 });

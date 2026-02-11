@@ -12,11 +12,13 @@ import Fastify, { type FastifyInstance } from "fastify";
 import { type Config } from "./config/index.js";
 import { ModelRegistry } from "./models/index.js";
 import { forwardRequest } from "./proxy/forwarder.js";
+import { EventEmitter } from "./events/index.js";
 
-/** Augment Fastify with the model registry decorator */
+/** Augment Fastify with the model registry and event emitter decorators */
 declare module "fastify" {
   interface FastifyInstance {
     modelRegistry: ModelRegistry;
+    eventEmitter: EventEmitter;
   }
 }
 
@@ -28,6 +30,10 @@ export function createServer(config: Config): FastifyInstance {
   const server = Fastify({
     logger: false,
   });
+
+  // Create event emitter for dashboard events
+  const eventEmitter = new EventEmitter();
+  server.decorate("eventEmitter", eventEmitter);
 
   // Create model registry and attach to server for lifecycle management
   const modelRegistry = new ModelRegistry({

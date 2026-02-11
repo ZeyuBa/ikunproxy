@@ -9,7 +9,7 @@ import chalk from "chalk";
 import dotenv from "dotenv";
 import { loadConfig, DEFAULTS, type Config } from "../config/index.js";
 import { createServer, initializeModels } from "../server.js";
-import { createDashboardServer } from "../dashboard/server.js";
+import { createDashboardServer, broadcastToClients } from "../dashboard/server.js";
 import type { ModelRegistry } from "../models/index.js";
 import type { FastifyInstance } from "fastify";
 
@@ -174,6 +174,14 @@ export async function startServer(options: StartOptions): Promise<void> {
       dashboardServer = await createDashboardServer({
         port: config.dashboardPort,
         staticPath: "dist/dashboard",
+      });
+
+      // Wire event emitter to dashboard broadcasts
+      server.eventEmitter.on("request_complete", (event) => {
+        broadcastToClients(dashboardServer!, {
+          type: "request_complete",
+          payload: event,
+        });
       });
     } catch (err) {
       console.error(chalk.red("Failed to start dashboard server:"), err);

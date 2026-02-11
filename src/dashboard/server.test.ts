@@ -14,7 +14,7 @@ describe("Dashboard Server", () => {
 
   it("should create a dashboard server on specified port", async () => {
     server = await createDashboardServer({
-      port: 9982,
+      port: 9990,
       staticPath: "dist/dashboard",
     });
 
@@ -22,7 +22,7 @@ describe("Dashboard Server", () => {
     expect(address).toBeTruthy();
     expect(typeof address).toBe("object");
     if (address && typeof address === "object") {
-      expect(address.port).toBe(9982);
+      expect(address.port).toBe(9990);
     }
   });
 

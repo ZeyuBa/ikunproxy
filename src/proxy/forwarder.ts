@@ -7,6 +7,8 @@
 import type { FastifyRequest, FastifyReply } from "fastify";
 import type { Config } from "../config/index.js";
 import { buildUpstreamHeaders, HOP_BY_HOP_HEADERS } from "./headers.js";
+import { createInterceptor } from "./interceptor.js";
+import type { EventEmitter } from "../events/index.js";
 
 /**
  * Checks whether a request is a streaming request based on body or Accept header
@@ -36,6 +38,14 @@ export async function forwardRequest(
   config: Config
 ): Promise<void> {
   const { targetUrl, userAgent } = config;
+
+  // Get event emitter from server if available
+  const eventEmitter = (request.server as any).eventEmitter as EventEmitter | undefined;
+  const interceptor = eventEmitter ? createInterceptor(eventEmitter) : null;
+
+  // Capture request start time and data
+  const startTime = Date.now();
+  const requestData = interceptor?.captureRequest(request, reply);
 
   // Build the upstream URL
   const url = new URL(request.url, targetUrl);
@@ -72,6 +82,14 @@ export async function forwardRequest(
       signal: AbortSignal.timeout(timeoutMs),
     });
   } catch (error) {
+    // Calculate latency for error case
+    const latency = Date.now() - startTime;
+
+    // Emit event for failed request
+    if (interceptor && requestData) {
+      interceptor.captureResponse(requestData, JSON.stringify({ error: "connection_failed" }), 502, latency);
+    }
+
     // Connection error - return 502 Bad Gateway
     reply.status(502);
     reply.header("Content-Type", "application/json");
@@ -103,12 +121,20 @@ export async function forwardRequest(
     }
   }
 
-  // Stream response body directly when possible to support SSE and large responses
+  // Read response body for interception
+  let responseBody: string;
   if (upstreamResponse.body) {
-    return reply.send(upstreamResponse.body);
+    responseBody = await upstreamResponse.text();
+  } else {
+    responseBody = "";
   }
 
-  // Fallback: read body as text
-  const responseBody = await upstreamResponse.text();
+  // Calculate latency and emit event
+  const latency = Date.now() - startTime;
+  if (interceptor && requestData) {
+    interceptor.captureResponse(requestData, responseBody, upstreamResponse.status, latency);
+  }
+
+  // Send response to client
   return reply.send(responseBody);
 }
